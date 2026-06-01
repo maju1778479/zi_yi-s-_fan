@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夏日清凉小风扇</title>
+    <meta name="theme-color" content="#ffffff">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #333333;
+            --active-bg: #333333;
+            --active-text: #ffffff;
+        }
+
+        .dark {
+            --bg-color: #1a1a1a;
+            --text-color: #ffffff;
+            --border-color: #ffffff;
+            --active-bg: #ffffff;
+            --active-text: #1a1a1a;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+
+        .fan-container {
+            position: relative;
+            width: 300px;
+            height: 350px;
+            margin-bottom: 30px;
+        }
+
+        .fan {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 240px;
+            height: 240px;
+        }
+
+        .fan-outer {
+            width: 100%;
+            height: 100%;
+            border: 6px solid var(--border-color);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .fan-blades {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            transform: translate(-50%, -50%);
+        }
+
+        .blade {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 100px;
+            transform-origin: center bottom;
+            border: 4px solid var(--border-color);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background-color: transparent;
+        }
+
+        .blade:nth-child(1) {
+            transform: translate(-50%, -100%) rotate(0deg);
+        }
+
+        .blade:nth-child(2) {
+            transform: translate(-50%, -100%) rotate(120deg);
+        }
+
+        .blade:nth-child(3) {
+            transform: translate(-50%, -100%) rotate(240deg);
+        }
+
+        .fan-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background-color: var(--border-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .fan-stand {
+            position: absolute;
+            top: 240px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 60px;
+            background-color: var(--border-color);
+        }
+
+        .fan-base {
+            position: absolute;
+            top: 300px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 6px;
+            background-color: var(--border-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            background-color: transparent;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn.active {
+            background-color: var(--active-bg);
+            color: var(--active-text);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn.special.active {
+            background-color: #ff8c00;
+            border-color: #ff8c00;
+            color: white;
+        }
+
+        .tip-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            background-color: transparent;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .tip-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 20px;
+            font-size: 1.5rem;
+        }
+
+        .share-buttons a {
+            color: var(--text-color);
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .share-buttons a:hover {
+            opacity: 1;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            min-height: 200px;
+        }
+
+        .modal-image-container {
+            width: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+        }
+
+        .modal-image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            opacity: 0;
+            transform: scale(0) rotate(-360deg);
+        }
+
+        .modal-image-container img.animate-in {
+            animation: popInRotate 1s ease-out forwards;
+        }
+
+        .modal-image-container img.fade-out {
+            animation: fadeOutImg 0.5s ease-in forwards;
+        }
+
+        @keyframes popInRotate {
+            0% {
+                transform: scale(0) rotate(-360deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOutImg {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .modal-text-area {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .modal-text {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background-color: var(--border-color);
+            color: var(--bg-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .love-toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--active-bg);
+            color: var(--active-text);
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .love-toast.show {
+            opacity: 1;
+        }
+
+        .dark .love-toast {
+            background-color: var(--active-bg);
+            color: var(--active-text);
+            border-color: var(--border-color);
+        }
+
+        .dark .fan-outer,
+        .dark .blade,
+        .dark .fan-center,
+        .dark .fan-stand,
+        .dark .fan-base,
+        .dark .btn,
+        .dark .tip-btn {
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">夏日清凉小风扇</h1>
+    <p class="subtitle">流火的六月，愿汝可得清凉</p>
+
+    <div class="fan-container">
+        <div class="fan">
+            <div class="fan-outer"></div>
+            <div class="fan-blades" id="blades">
+                <div class="blade"></div>
+                <div class="blade"></div>
+                <div class="blade"></div>
+            </div>
+            <div class="fan-center"></div>
+        </div>
+        <div class="fan-stand"></div>
+        <div class="fan-base"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn active" id="btn-off">关</button>
+        <button class="btn" id="btn-1">1</button>
+        <button class="btn" id="btn-2">2</button>
+        <button class="btn" id="btn-3">3</button>
+        <button class="btn special" id="btn-gift">🎁</button>
+    </div>
+
+    <button class="tip-btn" id="tip-btn">❤️</button>
+
+    <div class="share-buttons">
+        <a href="#">🐱</a>
+        <a href="#">🔵</a>
+        <a href="#">☁️</a>
+        <a href="#">🐦</a>
+        <a href="#">💚</a>
+        <a href="#">🌐</a>
+    </div>
+
+    <div class="modal-overlay" id="gift-modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-modal">&times;</span>
+            <div class="modal-image-container" id="modal-image-container">
+                <img id="modal-img" src="./picture1.jpg" alt="冰淇淋">
+            </div>
+            <div class="modal-text-area" id="modal-text-area">
+                <p class="modal-text">天气实在太热了，那便吃一个冰淇淋吧😋<br>想吃的话就点下方按钮吧[奸笑]</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="love-toast" id="love-toast">收到你的爱心啦！🥰</div>
+
+    <script>
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const setting = localStorage.getItem('vueuse-color-scheme') || 'auto';
+        if (setting === 'dark' || (prefersDark && setting !== 'light')) {
+            document.documentElement.classList.toggle('dark', true);
+        }
+
+        let isOn = false;
+        let speedLevel = 0;
+        let specialMode = false;
+        let animationId = null;
+        let angle = 0;
+        const speeds = [0, 60, 35, 18];
+
+        const blades = document.getElementById('blades');
+        const btnOff = document.getElementById('btn-off');
+        const btn1 = document.getElementById('btn-1');
+        const btn2 = document.getElementById('btn-2');
+        const btn3 = document.getElementById('btn-3');
+        const btnGift = document.getElementById('btn-gift');
+        const tipBtn = document.getElementById('tip-btn');
+
+        const giftModal = document.getElementById('gift-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalImg = document.getElementById('modal-img');
+        const modalImageContainer = document.getElementById('modal-image-container');
+        const modalTextArea = document.getElementById('modal-text-area');
+
+        const loveToast = document.getElementById('love-toast');
+        let toastTimer = null;
+        let animationTimer = null;
+        let exitTimer = null;
+
+        let audioContext = null;
+        let noiseNode = null;
+        let filterNode = null;
+        let gainNode = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const bufferSize = 2 * audioContext.sampleRate;
+                const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                noiseNode = audioContext.createBufferSource();
+                noiseNode.buffer = noiseBuffer;
+                noiseNode.loop = true;
+
+                filterNode = audioContext.createBiquadFilter();
+                filterNode.type = 'bandpass';
+                filterNode.frequency.value = 600;
+                filterNode.Q.value = 0.5;
+
+                gainNode = audioContext.createGain();
+                gainNode.gain.value = 0;
+
+                noiseNode.connect(filterNode);
+                filterNode.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                noiseNode.start();
+            }
+        }
+
+        function updateSound() {
+            initAudio();
+            if (specialMode || speedLevel === 0) {
+                gainNode.gain.value = 0;
+            } else {
+                const volumes = [0, 0.12, 0.25, 0.45];
+                const frequencies = [0, 500, 700, 900];
+                const qValues = [0, 0.8, 0.5, 0.3];
+                gainNode.gain.value = volumes[speedLevel];
+                filterNode.frequency.value = frequencies[speedLevel];
+                filterNode.Q.value = qValues[speedLevel];
+            }
+        }
+
+        function animate() {
+            if (isOn && speedLevel > 0 && !specialMode) {
+                angle += 15;
+                if (angle >= 360) angle = 0;
+                blades.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+                animationId = setTimeout(animate, speeds[speedLevel]);
+            }
+        }
+
+        function updateButtons() {
+            [btnOff, btn1, btn2, btn3, btnGift].forEach(b => b.classList.remove('active'));
+            if (specialMode) {
+                btnGift.classList.add('active');
+            } else {
+                if (speedLevel === 0) btnOff.classList.add('active');
+                else if (speedLevel === 1) btn1.classList.add('active');
+                else if (speedLevel === 2) btn2.classList.add('active');
+                else if (speedLevel === 3) btn3.classList.add('active');
+            }
+        }
+
+        function showLoveToast() {
+            if (toastTimer) clearTimeout(toastTimer);
+            loveToast.classList.add('show');
+            toastTimer = setTimeout(() => {
+                loveToast.classList.remove('show');
+            }, 2000);
+        }
+
+        function clearAllTimers() {
+            if (animationTimer) {
+                clearTimeout(animationTimer);
+                animationTimer = null;
+            }
+            if (exitTimer) {
+                clearTimeout(exitTimer);
+                exitTimer = null;
+            }
+        }
+
+        function resetModalForAnimation() {
+            clearAllTimers();
+            modalImg.classList.remove('animate-in', 'fade-out');
+            modalImg.style.opacity = '0';
+            modalImg.style.transform = 'scale(0) rotate(-360deg)';
+            modalTextArea.style.display = 'none';
+            modalImageContainer.style.display = 'flex';
+        }
+
+        function playImageAnimation() {
+            if (!giftModal.style.display || giftModal.style.display === 'none') {
+                giftModal.style.display = 'flex';
+            }
+            resetModalForAnimation();
+            modalImg.classList.add('animate-in');
+            animationTimer = setTimeout(() => {
+                modalImg.classList.add('fade-out');
+                animationTimer = setTimeout(() => {
+                    modalImageContainer.style.display = 'none';
+                    modalTextArea.style.display = 'block';
+                    modalTextArea.querySelector('.modal-text').textContent = '收到，送你一个冰淇淋🥰';
+                    exitTimer = setTimeout(() => {
+                        exitSpecialMode();
+                    }, 2000);
+                }, 500);
+            }, 2500);
+        }
+
+        function openQuestionModal() {
+            clearAllTimers();
+            giftModal.style.display = 'flex';
+            modalImageContainer.style.display = 'none';
+            modalImg.classList.remove('animate-in', 'fade-out');
+            modalImg.style.opacity = '0';
+            modalImg.style.transform = 'scale(0) rotate(-360deg)';
+            modalTextArea.style.display = 'block';
+            modalTextArea.querySelector('.modal-text').textContent = '天气实在太热了，那便吃一个冰淇淋吧😋!想吃的话就点下方按钮吧[奸笑]';
+        }
+
+        function closeGiftModal() {
+            giftModal.style.display = 'none';
+            clearAllTimers();
+        }
+
+        function exitSpecialMode() {
+            specialMode = false;
+            speedLevel = 0;
+            isOn = false;
+            if (animationId) clearTimeout(animationId);
+            updateButtons();
+            updateSound();
+            closeGiftModal();
+        }
+
+        function setSpeed(level) {
+            specialMode = false;
+            speedLevel = level;
+            isOn = level > 0;
+            if (animationId) clearTimeout(animationId);
+            updateButtons();
+            updateSound();
+            if (isOn) animate();
+            closeGiftModal();
+        }
+
+        function enterSpecialMode() {
+            specialMode = true;
+            isOn = false;
+            speedLevel = 0;
+            if (animationId) clearTimeout(animationId);
+            updateButtons();
+            updateSound();
+            openQuestionModal();
+        }
+
+        tipBtn.addEventListener('click', () => {
+            initAudio();
+            if (specialMode) {
+                playImageAnimation();
+            } else {
+                showLoveToast();
+            }
+        });
+
+        btnOff.addEventListener('click', () => setSpeed(0));
+        btn1.addEventListener('click', () => setSpeed(1));
+        btn2.addEventListener('click', () => setSpeed(2));
+        btn3.addEventListener('click', () => setSpeed(3));
+        btnGift.addEventListener('click', enterSpecialMode);
+
+        closeModalBtn.addEventListener('click', closeGiftModal);
+        giftModal.addEventListener('click', (e) => {
+            if (e.target === giftModal) closeGiftModal();
+        });
+    </script>
+</body>
+</html>
